@@ -8,9 +8,9 @@
 **[Live App](https://rollnight.duckdns.org)** · **[Source](https://github.com/aniagra119/meepletable)** · **[Low-Level Design](https://github.com/aniagra119/meepletable/blob/main/docs/LLD.md)** · **[AWS & DuckDNS CI/CD](https://github.com/aniagra119/meepletable/blob/main/docs/DEPLOYMENT.md)**
 
 Zero-friction, mobile-first online board game arena (**8 complete playable games**: *Century: Spice Road, Wingspan, Decrypto, Faraway, Classic Art, Skull King, Jungo, Dixit*) built as a strict unidirectional TypeScript monorepo (`pnpm`, Node 22+, React 19 PWA, Fastify 5, `ws`, `node:sqlite`).
-- **Deterministic Plugin Engine:** Pure `GameDefinition` contract, Mulberry32 `SeededRNG`, and unified sequential/simultaneous turn model (`getActivePlayers`) with undo locked automatically once hidden information is revealed.
-- **Real-Time Hardening & Security:** Per-room lock serialization (`withLock` + idle key eviction), atomic `BEGIN IMMEDIATE` room+log writes with DB-level version CAS, single-read per-room broadcast projection (`createBroadcastProjector`) with per-socket `maskState`, heartbeat `pong`/terminate dead-socket reaping, single-hop trusted proxy IP parsing, `node:sqlite` WAL + TTL/FIFO janitor, rate limits, and SSRF-guarded webhooks.
-- **Verified CI/CD:** **93 automated tests** (4 engine + 70 game rules/contracts + 19 server/WS E2E), Biome linting, and zero-touch GitHub Actions deployment to **AWS EC2 + DuckDNS (`rollnight.duckdns.org`) + Caddy 2 auto-TLS** with hot pre-deploy SQLite `.backup` snapshots and automatic `:previous` image rollback on failed `/api/health` checks.
+- **Deterministic Plugin Engine:** Pure `GameDefinition` contract, Mulberry32 `SeededRNG`, unified sequential/simultaneous turn model (`getActivePlayers`), decoupled `phaseBanner.ts` chrome adapter, `chill`/`tactical` bot difficulty, and undo locked automatically once hidden information is revealed.
+- **Real-Time Hardening, Recovery & Social Play:** First-frame WS `auth` (no query-string tokens), strict CORS/CSP, graceful `SIGTERM` (`server_restarting` + WAL checkpoint), `GET /api/metrics`, per-room lock serialization (`withLock` + idle key eviction), atomic `BEGIN IMMEDIATE` room+log writes with DB-level version CAS & idempotent boot migrations, single-read `createBroadcastProjector` with per-socket `maskState`, dead-socket reaping, single-hop proxy IP trust, jittered mobile reconnect + `409` auto-resync, vote-out to bot (majority quorum + 2-player online guard) / step-out / stand-in / reclaim / offline host claim, switch-game keep-crew + Tonight's Crown standings, reactions, turn nudge, and shareable scoreboard.
+- **Verified CI/CD:** **96 Vitest tests** (4 engine + 70 game rules/contracts + 22 server/WS E2E), **Playwright `375×812` mobile Chromium smoke gate**, Biome linting, and zero-touch GitHub Actions deployment to **AWS EC2 + DuckDNS (`rollnight.duckdns.org`) + Caddy 2 auto-TLS** with hot pre-deploy SQLite `.backup` snapshots and automatic `:previous` image rollback on failed `/api/health` checks.
 
 ```mermaid
 flowchart LR
@@ -18,7 +18,7 @@ flowchart LR
     CADDY <--> SRV["Fastify 5 + WsHub<br/>(maskState + Room Locks)"]
     SRV --> ENG["Pure Plugin Engine<br/>(8 Games, SeededRNG)"]
     SRV --> DB["SQLite WAL (EBS)<br/>+ Atomic CAS & Janitor"]
-    GH["GitHub Actions CI/CD<br/>(Build, Lint, 93 Tests)"] -->|"Hot .backup +<br/>Auto-Rollback"| SRV
+    GH["GitHub Actions CI/CD<br/>(96 Vitest + Playwright 375px)"] -->|"Hot .backup +<br/>Auto-Rollback"| SRV
 ```
 
 #### What I've Built in Production
