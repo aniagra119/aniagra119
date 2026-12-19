@@ -8,9 +8,9 @@
 **[Live App](https://rollnight.duckdns.org)** · **[Source](https://github.com/aniagra119/meepletable)** · **[Low-Level Design](https://github.com/aniagra119/meepletable/blob/main/docs/LLD.md)** · **[AWS & DuckDNS CI/CD](https://github.com/aniagra119/meepletable/blob/main/docs/DEPLOYMENT.md)**
 
 Zero-friction, mobile-first online board game arena (**8 complete playable games**: *Century: Spice Road, Wingspan, Decrypto, Faraway, Classic Art, Skull King, Jungo, Dixit*) built as a strict unidirectional TypeScript monorepo (`pnpm`, Node 22+, React 19 PWA, Fastify 5, `ws`, `node:sqlite`).
-- **Deterministic Plugin Engine:** Pure `GameDefinition` contract, Mulberry32 `SeededRNG`, unified sequential/simultaneous turn model (`getActivePlayers`), decoupled `phaseBanner.ts` chrome adapter, zero-cheat **Tactical / Chill bot AI** across all 8 games (incl. 330-word thematic Decrypto clue bank), and undo locked automatically once hidden information is revealed.
-- **Real-Time Hardening, Recovery & Social Play:** First-frame WS `auth` (no query-string tokens), strict CORS/CSP, graceful `SIGTERM` (`server_restarting` + WAL checkpoint), `GET /api/metrics`, per-room lock serialization (`withLock` + idle key eviction), atomic `BEGIN IMMEDIATE` room+log writes with DB-level version CAS & idempotent boot migrations, single-read `createBroadcastProjector` with per-socket `maskState`, dead-socket reaping, single-hop proxy IP trust, jittered mobile reconnect + `409` auto-resync, vote-out to bot (majority quorum + 2-player online guard) / step-out / stand-in / reclaim / offline host claim, **manual room close** (`DELETE /api/rooms/:code` + WS `room_closed`) + **5-min auto-cleanup janitor**, switch-game keep-crew + Tonight's Crown standings, reactions, turn nudge, and shareable scoreboard.
-- **Verified CI/CD:** **106 Vitest tests** (4 engine + 79 game rules/contracts/bot AI + 23 server/WS E2E), **Playwright `375×812` mobile Chromium smoke gate**, Biome linting, and zero-touch GitHub Actions deployment to **AWS EC2 + DuckDNS (`rollnight.duckdns.org`) + Caddy 2 auto-TLS** with hot pre-deploy SQLite `.backup` snapshots and automatic `:previous` image rollback on failed `/api/health` checks.
+- **Deterministic Plugin Engine:** Pure `GameDefinition` contract, Mulberry32 `SeededRNG`, unified sequential/simultaneous turn model (`getActivePlayers`), zero-cheat **Tactical / Chill bot AI**, and undo locked automatically once hidden information is revealed.
+- **Real-Time Hardening & Recovery:** First-frame WS `auth`, strict CORS/CSP, graceful `SIGTERM` (`server_restarting` + WAL checkpoint), per-room mutexes (`withLock` + idle eviction), atomic `BEGIN IMMEDIATE` SQLite WAL + optimistic `version` CAS, single-read `maskState` broadcast projection, dead-socket reaping, vote-out / step-out / reclaim / offline host claim, manual close (`room_closed`) + auto-cleanup janitor, and switch-game standings.
+- **Verified CI/CD:** **Vitest** (engine contracts, bot AI, server/WS E2E), **Playwright `375×812` mobile CI gate**, Biome linting, and zero-touch GitHub Actions deployment to **AWS EC2 + DuckDNS (`rollnight.duckdns.org`) + Caddy 2 auto-TLS** with hot pre-deploy SQLite `.backup` snapshots and automatic `:previous` image rollback on failed `/api/health` checks.
 
 ```mermaid
 flowchart LR
@@ -18,7 +18,7 @@ flowchart LR
     CADDY <--> SRV["Fastify 5 + WsHub<br/>(maskState + Room Locks)"]
     SRV --> ENG["Pure Plugin Engine<br/>(8 Games, SeededRNG)"]
     SRV --> DB["SQLite WAL (EBS)<br/>+ Atomic CAS & Janitor"]
-    GH["GitHub Actions CI/CD<br/>(106 Vitest + Playwright 375px)"] -->|"Hot .backup +<br/>Auto-Rollback"| SRV
+    GH["GitHub Actions CI/CD<br/>(Vitest + Playwright 375px)"] -->|"Hot .backup +<br/>Auto-Rollback"| SRV
 ```
 
 #### What I've Built in Production
@@ -67,11 +67,11 @@ flowchart LR
     S3["S3 Data Lake"] -->|"Athena Pre-Aggregation Crons"| Rollup["Indexed MySQL Rollup Tables"]
 ```
 
-#### Public Java 21 Concurrent Systems & LLD (3 Top-Coverage Repos · 157 JUnit 5 Tests)
-| System | Core Focus | Tests |
+#### Public Java 21 Concurrent Systems & LLD (3 Public Systems)
+| System | Core Focus | Verification |
 | :--- | :--- | :--- |
-| [`ParkingLotLLDDesign`](https://github.com/aniagra119/ParkingLotLLDDesign) | Multi-floor allocation, slab pricing, Decorator amenities & SQL DDL | 70 JUnit 5 |
-| [`RestaurantLLDDesign`](https://github.com/aniagra119/RestaurantLLDDesign) | POS state machine, KDS Observer event bus, split-payment & SQL DDL | 52 JUnit 5 |
-| [`ElevatorLLDDesign`](https://github.com/aniagra119/ElevatorLLDDesign) | Multi-car LOOK/SCAN scheduling (`ConcurrentSkipListSet`) & safety states | 35 JUnit 5 |
+| [`ParkingLotLLDDesign`](https://github.com/aniagra119/ParkingLotLLDDesign) | Multi-floor allocation, slab pricing, Decorator amenities & SQL DDL | JUnit 5 concurrency & unit suite |
+| [`RestaurantLLDDesign`](https://github.com/aniagra119/RestaurantLLDDesign) | POS state machine, KDS Observer event bus, split-payment & SQL DDL | JUnit 5 state-machine & event bus |
+| [`ElevatorLLDDesign`](https://github.com/aniagra119/ElevatorLLDDesign) | Multi-car LOOK/SCAN scheduling (`ConcurrentSkipListSet`) & safety states | JUnit 5 multi-car scheduler |
 
 📫 **Connect:** [LinkedIn](https://www.linkedin.com/in/anirudh119/) · [LeetCode (1,300+ total DSA/SQL across Scaler & LeetCode)](https://leetcode.com/u/Anirudh119/)
