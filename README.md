@@ -2,23 +2,24 @@
 
 **Software Development Engineer — Backend & Distributed Systems** in Bengaluru | **IIT Roorkee '20** | **ex-Meragi**, **ex-Yulu (SDE II)**
 
-`Python (3.11/3.12)` · `Java 21` · `TypeScript` · `FastAPI` · `Django 4.2/DRF` · `Node.js` · `Spring Boot 3.x` · `WebSockets` · `LangGraph` · `PostgreSQL (pgvector HNSW)` · `MySQL` · `SQLite` · `Redis` · `Celery` · `Docker` · `AWS (S3, EC2, Athena)` · `Caddy` · `GitHub Actions` · `pytest` · `JUnit 5`
+`Python (3.11/3.12)` · `Java 21` · `TypeScript` · `FastAPI` · `Django 4.2/DRF` · `Node.js` · `Spring Boot 3.x` · `WebSockets` · `LangGraph` · `PostgreSQL (pgvector HNSW)` · `MySQL` · `SQLite` · `DynamoDB` · `Redis` · `Celery` · `Docker` · `AWS (EC2, S3, CloudFront, Lambda, CloudWatch, Athena)` · `Terraform` · `OIDC / SSM` · `Caddy` · `GitHub Actions` · `pytest` · `JUnit 5`
 
 #### Featured Live Flagship — 🎲 [MeepleTable](https://github.com/aniagra119/meepletable)
-**[Live App](https://rollnight.duckdns.org)** · **[Source](https://github.com/aniagra119/meepletable)** · **[Low-Level Design](https://github.com/aniagra119/meepletable/blob/main/docs/LLD.md)** · **[AWS & DuckDNS CI/CD](https://github.com/aniagra119/meepletable/blob/main/docs/DEPLOYMENT.md)**
+**[Live App](https://rollnight.duckdns.org)** · **[Source](https://github.com/aniagra119/meepletable)** · **[Low-Level Design](https://github.com/aniagra119/meepletable/blob/main/docs/LLD.md)** · **[AWS Architecture & Zero-SSH CI/CD](https://github.com/aniagra119/meepletable/blob/main/docs/DEPLOYMENT.md)**
 
 Zero-friction, mobile-first online board game arena (**8 complete playable games**: *Century: Spice Road, Wingspan, Decrypto, Faraway, Classic Art, Skull King, Jungo, Dixit*) built as a strict unidirectional TypeScript monorepo (`pnpm`, Node 22+, React 19 PWA, Fastify 5, `ws`, `node:sqlite`).
 - **Deterministic Plugin Engine:** Pure `GameDefinition` contract, Mulberry32 `SeededRNG`, unified sequential/simultaneous turn model (`getActivePlayers`), zero-cheat **Tactical / Chill bot AI**, and undo locked automatically once hidden information is revealed.
-- **Real-Time Hardening & Recovery:** First-frame WS `auth`, strict CORS/CSP, graceful `SIGTERM` (`server_restarting` + WAL checkpoint), per-room mutexes (`withLock` + idle eviction), atomic `BEGIN IMMEDIATE` SQLite WAL + optimistic `version` CAS, single-read `maskState` broadcast projection, dead-socket reaping, vote-out / step-out / reclaim / offline host claim, manual close (`room_closed`) + auto-cleanup janitor, and switch-game standings.
-- **Verified CI/CD:** **Vitest** (engine contracts, bot AI, server/WS E2E), **Playwright `375×812` mobile CI gate**, Biome linting, and zero-touch GitHub Actions deployment to **AWS EC2 + DuckDNS (`rollnight.duckdns.org`) + Caddy 2 auto-TLS** with hot pre-deploy SQLite `.backup` snapshots and automatic `:previous` image rollback on failed `/api/health` checks.
+- **Real-Time Hardening & Dual-Tier Persistence:** First-frame WS `auth`, strict CORS/CSP, graceful `SIGTERM` (`server_restarting` + WAL checkpoint), per-room mutexes (`withLock` + idle eviction), atomic `BEGIN IMMEDIATE` SQLite WAL + optimistic `version` CAS, single-read `maskState` broadcast projection, dead-socket reaping, vote-out / step-out / reclaim / offline host claim, manual close (`room_closed`) + auto-cleanup janitor, switch-game standings, and **DynamoDB Provisioned cold match archive** backing permanent `/match/:matchId` scoreboards.
+- **\$0/mo Always-Free AWS Platform & Zero-SSH CI/CD:** **CloudFront + private S3 (OAC SigV4)** edge CDN for immutable `/art/*` & `/sfx/*` assets, daily SQLite `.backup` uploads triggering a Python 3.12 **Lambda `PRAGMA integrity_check` verifier**, EventBridge 5m Node.js 22 **synthetic canary Lambda** + CloudWatch Logs/Alarms/SNS, full **Terraform IaC** (`deploy/infra/`), **Vitest** + **Playwright `375×812` mobile CI**, and **immutable GitHub OIDC + SSM** auto-deploy with **SSH port `22/tcp` closed** and automatic `:previous` rollback.
 
 ```mermaid
 flowchart LR
-    WEB["React 19 PWA<br/>(Lazy Game Chunks)"] <-->|"HTTPS / WSS"| CADDY["Caddy 2 Auto-TLS<br/>(rollnight.duckdns.org)"]
+    WEB["React 19 PWA<br/>(Lazy Game Chunks)"] -->|"HTTPS /art /sfx"| CF["CloudFront CDN (OAC)<br/>+ Private S3 Bucket"]
+    WEB <-->|"HTTPS / WSS"| CADDY["EC2 + Caddy 2 Auto-TLS<br/>(Port 22 Closed)"]
     CADDY <--> SRV["Fastify 5 + WsHub<br/>(maskState + Room Locks)"]
-    SRV --> ENG["Pure Plugin Engine<br/>(8 Games, SeededRNG)"]
-    SRV --> DB["SQLite WAL (EBS)<br/>+ Atomic CAS & Janitor"]
-    GH["GitHub Actions CI/CD<br/>(Vitest + Playwright 375px)"] -->|"Hot .backup +<br/>Auto-Rollback"| SRV
+    SRV --> DB["SQLite WAL (Hot CAS)<br/>+ DynamoDB Cold Archive"]
+    SRV --> CW["CloudWatch Logs/Alarms<br/>Lambda Canary & Verifier"]
+    GH["GitHub Actions (OIDC)<br/>(Vitest + Playwright 375px)"] -->|"SSM SendCommand<br/>Hot .backup + Rollback"| SRV
 ```
 
 #### What I've Built in Production
