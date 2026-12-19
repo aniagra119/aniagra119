@@ -51,17 +51,30 @@ flowchart LR
 ```
 
 #### Core Stack
-`Python (3.11/3.12)` · `Java 21` · `TypeScript` · `FastAPI` · `Django 4.2/DRF` · `Node.js` · `Spring Boot 3.x` · `LangGraph` · `PostgreSQL (pgvector HNSW)` · `MySQL` · `Redis` · `Celery` · `Docker` · `AWS (S3, EC2, Athena)` · `pytest` · `JUnit 5`
+`Python (3.11/3.12)` · `Java 21` · `TypeScript` · `FastAPI` · `Django 4.2/DRF` · `Node.js` · `Spring Boot 3.x` · `WebSockets` · `LangGraph` · `PostgreSQL (pgvector HNSW)` · `MySQL` · `SQLite` · `Redis` · `Celery` · `Docker` · `AWS (S3, EC2, Athena)` · `Caddy` · `GitHub Actions` · `pytest` · `JUnit 5`
 
-#### Public Java 21 Concurrent LLD & Systems Practice (7 Repos · 241 JUnit 5 Tests)
+#### Featured Live Flagship Project — 🎲 [MeepleTable](https://github.com/aniagra119/meepletable)
+**[Live App](https://rollnight.duckdns.org)** · **[Source](https://github.com/aniagra119/meepletable)** · **[Low-Level Design](https://github.com/aniagra119/meepletable/blob/main/docs/LLD.md)** · **[AWS & DuckDNS CI/CD](https://github.com/aniagra119/meepletable/blob/main/docs/DEPLOYMENT.md)**
+
+Zero-friction, mobile-first online board game arena (**8 complete playable games**: *Century: Spice Road, Wingspan, Decrypto, Faraway, Classic Art, Skull King, Jungo, Dixit*) built as a strict unidirectional TypeScript monorepo (`pnpm`, Node 22+, React 19 PWA, Fastify 5, `ws`, `node:sqlite`).
+- **Deterministic Plugin Engine:** Pure `GameDefinition` contract, Mulberry32 `SeededRNG`, and unified sequential/simultaneous turn model (`getActivePlayers`) with undo locked automatically once hidden information is revealed.
+- **Real-Time Security & Hardening:** Per-room lock serialization (`withLock`), per-socket `game.maskState(state, viewerId)` hidden-info isolation (plus private team chat partitioning in Decrypto), typed `AppError` mapping (`400–409`), `node:sqlite` WAL + TTL/FIFO janitor protecting active WebSocket rooms, per-IP HTTP/WS rate limits, and SSRF-guarded webhooks.
+- **Automated Verification & Production CI/CD:** **89 automated tests** (engine + game contracts + server/WS E2E), Biome linting, and zero-touch GitHub Actions deployment to **AWS EC2 + DuckDNS (`rollnight.duckdns.org`) + Caddy 2 auto-TLS** with hot pre-deploy SQLite `.backup` snapshots and automatic `:previous` image rollback on failed `/api/health` checks.
+
+```mermaid
+flowchart LR
+    WEB["React 19 PWA<br/>(Lazy Game Chunks)"] <-->|"HTTPS / WSS"| CADDY["Caddy 2 Auto-TLS<br/>(rollnight.duckdns.org)"]
+    CADDY <--> SRV["Fastify 5 + WsHub<br/>(maskState + Room Locks)"]
+    SRV --> ENG["Pure Plugin Engine<br/>(8 Games, SeededRNG)"]
+    SRV --> DB["SQLite WAL (EBS)<br/>+ TTL/FIFO Janitor"]
+    GH["GitHub Actions CI/CD<br/>(Build, Lint, 89 Tests)"] -->|"Hot .backup +<br/>Auto-Rollback"| SRV
+```
+
+#### Public Java 21 Concurrent LLD & Systems Practice (3 Top-Coverage Repos · 157 JUnit 5 Tests)
 | System | Core Focus | Tests |
 | :--- | :--- | :--- |
-| [`QuickCommerceLLDDesign`](https://github.com/aniagra119/QuickCommerceLLDDesign) | Geospatial rider dispatch, GPS ping ingestion, atomic inventory reservation | 16 JUnit 5 |
-| [`BookMyShowLLDDesign`](https://github.com/aniagra119/BookMyShowLLDDesign) | Seat-lock TTL concurrency, show-seat state machine & dynamic pricing | 15 JUnit 5 |
-| [`UdemyLLDDesign`](https://github.com/aniagra119/UdemyLLDDesign) | 10 cohesive GoF patterns (Composite, State, Chain, Adapter, Command) | 41 JUnit 5 |
-| [`RestaurantLLDDesign`](https://github.com/aniagra119/RestaurantLLDDesign) | POS state machine, KDS Observer event bus, split-payment & SQL DDL | 52 JUnit 5 |
 | [`ParkingLotLLDDesign`](https://github.com/aniagra119/ParkingLotLLDDesign) | Multi-floor allocation, slab pricing, Decorator amenities & SQL DDL | 70 JUnit 5 |
+| [`RestaurantLLDDesign`](https://github.com/aniagra119/RestaurantLLDDesign) | POS state machine, KDS Observer event bus, split-payment & SQL DDL | 52 JUnit 5 |
 | [`ElevatorLLDDesign`](https://github.com/aniagra119/ElevatorLLDDesign) | Multi-car LOOK/SCAN scheduling (`ConcurrentSkipListSet`) & safety states | 35 JUnit 5 |
-| [`ChessLLDDesign`](https://github.com/aniagra119/ChessLLDDesign) | 64-bit bitboard move masks & game state machine | 12 JUnit 5 |
 
-📫 **Connect:** [LinkedIn](https://www.linkedin.com/in/anirudh119/) · [LeetCode (950+ total DSA/SQL across Scaler & LeetCode)](https://leetcode.com/u/Anirudh119/)
+📫 **Connect:** [LinkedIn](https://www.linkedin.com/in/anirudh119/) · [LeetCode (1,300+ total DSA/SQL across Scaler & LeetCode)](https://leetcode.com/u/Anirudh119/)
